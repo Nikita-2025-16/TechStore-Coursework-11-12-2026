@@ -1,0 +1,304 @@
+﻿@page
+@model AdminModel
+@using System.Globalization
+@using TechStore.Models
+@functions {
+    static string Money(decimal value) =>
+        (value % 1 == 0
+            ? value.ToString("#,0", CultureInfo.InvariantCulture)
+            : value.ToString("#,0.00", CultureInfo.InvariantCulture)).Replace(',', ' ') + " грн";
+}
+@{
+    ViewData["Title"] = "Адмін-панель";
+}
+
+<h1 class="h3 mb-4"><i class="bi bi-gear me-2"></i>Панель адміністратора</h1>
+
+<!-- ============ БЛОК 1: Додати новий товар ============ -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Додати новий товар</h5>
+    </div>
+    <div class="card-body">
+
+        @if (Model.FormErrors.Count > 0)
+        {
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach (var error in Model.FormErrors)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <form method="post" asp-page-handler="Add">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Назва</label>
+                    <input asp-for="Input.Name" class="form-control" maxlength="200" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Категорія</label>
+                    <select asp-for="Input.Category" class="form-select" required>
+                        <option value="">— оберіть —</option>
+                        @foreach (var cat in Categories.All)
+                        {
+                            <option value="@cat">@cat</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Ціна, грн</label>
+                    <input asp-for="Input.Price" type="number" min="0" step="0.01" class="form-control" required />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Сокет <span class="text-muted">(необов'язково)</span></label>
+                    <input asp-for="Input.Socket" class="form-control" list="socketList" maxlength="20" placeholder="AM4, LGA1700…" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Тип ОЗП <span class="text-muted">(необов'язково)</span></label>
+                    <input asp-for="Input.RamType" class="form-control" list="ramList" maxlength="10" placeholder="DDR4, DDR5" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Споживання, W</label>
+                    <input asp-for="Input.PowerW" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Потужність БЖ, W</label>
+                    <input asp-for="Input.PsuWattage" type="number" min="0" class="form-control" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Шлях до картинки</label>
+                    <input asp-for="Input.ImageUrl" class="form-control" maxlength="300" />
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input asp-for="Input.IsGaming" class="form-check-input" />
+                        <label asp-for="Input.IsGaming" class="form-check-label">Ігровий товар</label>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">➕ Додати в базу</button>
+                </div>
+            </div>
+        </form>
+
+        <datalist id="socketList">
+            <option value="AM4"></option>
+            <option value="AM5"></option>
+            <option value="LGA1700"></option>
+            <option value="LGA1200"></option>
+        </datalist>
+        <datalist id="ramList">
+            <option value="DDR4"></option>
+            <option value="DDR5"></option>
+        </datalist>
+    </div>
+</div>
+
+<!-- ============ БЛОК 2: Усі товари ============ -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Усі товари магазину</h5>
+        <span class="badge text-bg-light">@Model.Products.Count</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Назва</th>
+                    <th>Категорія</th>
+                    <th class="text-end">Ціна</th>
+                    <th>Характеристики</th>
+                    <th>Тип</th>
+                    <th class="text-end">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Products)
+                {
+                    var priceValue = p.Price.ToString("0.##", CultureInfo.InvariantCulture);
+                    <tr>
+                        <td>@p.Id</td>
+                        <td class="fw-semibold">@p.Name</td>
+                        <td><span class="badge text-bg-light border">@p.Category</span></td>
+                        <td class="text-end text-nowrap">@Money(p.Price)</td>
+                        <td class="small text-secondary">@p.Specs</td>
+                        <td>
+                            @if (p.IsGaming)
+                            {
+                                <span class="badge text-bg-primary">Ігровий</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Офісний</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#editModal"
+                                    data-id="@p.Id"
+                                    data-name="@p.Name"
+                                    data-category="@p.Category"
+                                    data-price="@priceValue"
+                                    data-socket="@p.Socket"
+                                    data-ram-type="@p.RamType"
+                                    data-power-w="@p.PowerW"
+                                    data-psu-wattage="@p.PsuWattage"
+                                    data-image-url="@p.ImageUrl"
+                                    data-is-gaming="@(p.IsGaming ? "true" : "false")">
+                                ✏️ Редагувати
+                            </button>
+                            <form method="post" asp-page-handler="Delete" class="d-inline"
+                                  onsubmit="return confirm('Видалити товар «@Html.Raw(System.Net.WebUtility.HtmlEncode(p.Name).Replace("'", "\\'"))»?');">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ============ БЛОК 3: Останні замовлення ============ -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Останні замовлення</h5>
+    </div>
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="card-body text-muted">Замовлень поки немає.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>№</th>
+                        <th>Клієнт (ПІБ)</th>
+                        <th>Телефон</th>
+                        <th>Адреса доставки</th>
+                        <th class="text-end">Сума</th>
+                        <th>Дата</th>
+                        <th>Товари</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td class="fw-bold">@order.Id</td>
+                            <td>@order.CustomerName</td>
+                            <td class="text-nowrap">@order.Phone</td>
+                            <td>@order.Address</td>
+                            <td class="text-end fw-bold text-nowrap">@Money(order.TotalAmount)</td>
+                            <td class="text-nowrap">@order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <ul class="list-unstyled small mb-0">
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <li>• @item.ProductName × @item.Quantity</li>
+                                    }
+                                </ul>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- ============ Модальне вікно редагування ============ -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Edit">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel">✏️ Редагування товару</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="Input.Id" id="edit-id" />
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label" for="edit-name">Назва</label>
+                            <input type="text" name="Input.Name" id="edit-name" class="form-control" maxlength="200" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="edit-category">Категорія</label>
+                            <select name="Input.Category" id="edit-category" class="form-select" required>
+                                @foreach (var cat in Categories.All)
+                                {
+                                    <option value="@cat">@cat</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="edit-price">Ціна, грн</label>
+                            <input type="number" name="Input.Price" id="edit-price" class="form-control" min="0" step="0.01" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="edit-socket">Сокет</label>
+                            <input type="text" name="Input.Socket" id="edit-socket" class="form-control" list="socketList" maxlength="20" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="edit-ram">Тип ОЗП</label>
+                            <input type="text" name="Input.RamType" id="edit-ram" class="form-control" list="ramList" maxlength="10" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="edit-power">Споживання, W</label>
+                            <input type="number" name="Input.PowerW" id="edit-power" class="form-control" min="0" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="edit-psu">Потужність БЖ, W</label>
+                            <input type="number" name="Input.PsuWattage" id="edit-psu" class="form-control" min="0" />
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Input.IsGaming" id="edit-gaming" value="true" class="form-check-input" />
+                                <input type="hidden" name="Input.IsGaming" value="false" />
+                                <label class="form-check-label" for="edit-gaming">Ігровий товар</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="edit-image">Шлях до картинки</label>
+                            <input type="text" name="Input.ImageUrl" id="edit-image" class="form-control" maxlength="300" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Скасувати</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Зберегти зміни</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Заповнюємо модальне вікно даними товару з data-атрибутів кнопки «Редагувати»
+        document.getElementById('editModal').addEventListener('show.bs.modal', function (event) {
+            const d = event.relatedTarget.dataset;
+            document.getElementById('edit-id').value = d.id || '';
+            document.getElementById('edit-name').value = d.name || '';
+            document.getElementById('edit-category').value = d.category || '';
+            document.getElementById('edit-price').value = d.price || '0';
+            document.getElementById('edit-socket').value = d.socket || '';
+            document.getElementById('edit-ram').value = d.ramType || '';
+            document.getElementById('edit-power').value = d.powerW || '0';
+            document.getElementById('edit-psu').value = d.psuWattage || '0';
+            document.getElementById('edit-image').value = d.imageUrl || '';
+            document.getElementById('edit-gaming').checked = d.isGaming === 'true';
+        });
+    </script>
+}

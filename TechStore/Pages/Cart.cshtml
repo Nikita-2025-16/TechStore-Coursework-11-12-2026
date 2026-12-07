@@ -1,0 +1,137 @@
+﻿@page
+@model CartModel
+@using System.Globalization
+@functions {
+    static string Money(decimal value) =>
+        (value % 1 == 0
+            ? value.ToString("#,0", CultureInfo.InvariantCulture)
+            : value.ToString("#,0.00", CultureInfo.InvariantCulture)).Replace(',', ' ') + " грн";
+}
+@{
+    ViewData["Title"] = "Кошик";
+}
+
+<h1 class="h3 mb-4">🛒 Кошик</h1>
+
+@if (Model.OrderId.HasValue)
+{
+    <div class="alert alert-success shadow-sm text-center py-5">
+        <div class="display-3 text-success"><i class="bi bi-check-circle-fill"></i></div>
+        <h2 class="h4 fw-bold mt-2">Дякуємо! Ваше замовлення @($"№{Model.OrderId}") успішно оформлено</h2>
+        <p class="mb-4">Наш менеджер зв'яжеться з вами найближчим часом для підтвердження.</p>
+        <a asp-page="/Index" class="btn btn-primary me-2">До каталогу</a>
+        <a asp-page="/Configurator" class="btn btn-outline-success">Зібрати свій ПК</a>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger shadow-sm">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.ErrorMessage
+    </div>
+}
+
+@if (Model.Items.Count == 0)
+{
+    @if (!Model.OrderId.HasValue)
+    {
+        <div class="alert alert-info shadow-sm">
+            <i class="bi bi-cart-x me-2"></i>Ваш кошик порожній.
+            <a asp-page="/Index" class="alert-link">Перейти до каталогу</a> або
+            <a asp-page="/Configurator" class="alert-link">зібрати ПК у конфігураторі</a>.
+        </div>
+    }
+}
+else
+{
+    <!-- ============ Таблиця товарів ============ -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Назва товару</th>
+                        <th>Категорія</th>
+                        <th class="text-end">Ціна за 1 шт.</th>
+                        <th class="text-center">Кількість</th>
+                        <th class="text-end">Сума</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.Name</td>
+                            <td><span class="badge text-bg-light border">@item.Category</span></td>
+                            <td class="text-end text-nowrap">@Money(item.Price)</td>
+                            <td class="text-center">
+                                <form method="post" asp-page-handler="UpdateQuantity" class="d-inline-flex gap-1 justify-content-center">
+                                    <input type="hidden" name="id" value="@item.ProductId" />
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="99"
+                                           class="form-control form-control-sm text-center" style="width: 80px;"
+                                           onchange="this.form.submit()" aria-label="Кількість" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Оновити кількість">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end fw-bold text-nowrap">@Money(item.Total)</td>
+                            <td class="text-end">
+                                <form method="post" asp-page-handler="Remove">
+                                    <input type="hidden" name="id" value="@item.ProductId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">❌ Видалити</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-light">
+                        <td colspan="4" class="text-end fs-5 fw-bold">Разом до сплати:</td>
+                        <td class="text-end fs-5 fw-bold text-success text-nowrap">@Money(Model.Total)</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============ Форма оформлення ============ -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="bi bi-truck me-2"></i>Оформлення замовлення</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="Checkout">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Checkout.CustomerName" class="form-label">Ваше ПІБ</label>
+                        <input asp-for="Checkout.CustomerName" class="form-control"
+                               placeholder="Іваненко Іван" maxlength="150" required />
+                        <span asp-validation-for="Checkout.CustomerName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Checkout.Phone" class="form-label">Номер телефону</label>
+                        <input asp-for="Checkout.Phone" type="tel" class="form-control"
+                               placeholder="+380..." maxlength="30" required />
+                        <span asp-validation-for="Checkout.Phone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Checkout.Address" class="form-label">Адреса доставки / Відділення пошти</label>
+                        <input asp-for="Checkout.Address" class="form-control"
+                               placeholder="м. Кролевець, Відділення №1" maxlength="300" required />
+                        <span asp-validation-for="Checkout.Address" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-3">
+                    <div class="fs-5">Разом до сплати: <strong class="text-success">@Money(Model.Total)</strong></div>
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-check2-circle me-1"></i>Підтвердити замовлення
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

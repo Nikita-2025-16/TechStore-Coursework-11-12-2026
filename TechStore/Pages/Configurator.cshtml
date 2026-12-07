@@ -1,0 +1,444 @@
+﻿@page
+@model ConfiguratorModel
+@{
+    ViewData["Title"] = "Конфігуратор ПК";
+}
+
+<div class="mb-3">
+    <h1 class="h3 mb-1"><i class="bi bi-motherboard text-success me-2"></i>Конфігуратор ПК</h1>
+    <p class="text-secondary mb-0">
+        Збирайте комп'ютер крок за кроком. Усі деталі доступні для вибору, а несумісність і нестачу потужності
+        блока живлення ви побачите у панелі праворуч.
+    </p>
+</div>
+
+<div class="row g-4">
+
+    <!-- ================= ЛІВА КОЛОНКА: КРОКИ ================= -->
+    <div class="col-md-7">
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <label for="selCpu" class="form-label fw-bold">
+                    <span class="badge bg-primary me-2">1</span>Процесор (CPU)
+                </label>
+                <select id="selCpu" class="form-select" autocomplete="off"></select>
+                <div id="hintCpu" class="form-text"></div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <label for="selMobo" class="form-label fw-bold">
+                    <span class="badge bg-primary me-2">2</span>Материнська плата
+                </label>
+                <select id="selMobo" class="form-select" autocomplete="off"></select>
+                <div id="hintMobo" class="form-text"></div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <label for="selRam" class="form-label fw-bold">
+                    <span class="badge bg-primary me-2">3</span>Оперативна пам'ять (RAM)
+                </label>
+                <select id="selRam" class="form-select" autocomplete="off"></select>
+                <div id="hintRam" class="form-text"></div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <label for="selGpu" class="form-label fw-bold">
+                    <span class="badge bg-primary me-2">4</span>Відеокарта (GPU)
+                </label>
+                <select id="selGpu" class="form-select" autocomplete="off"></select>
+                <div id="hintGpu" class="form-text"></div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <label for="selSsd" class="form-label fw-bold">
+                    <span class="badge bg-primary me-2">5</span>Накопичувач (SSD)
+                </label>
+                <select id="selSsd" class="form-select" autocomplete="off"></select>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <label for="selCase" class="form-label fw-bold">
+                    <span class="badge bg-primary me-2">6</span>Корпус
+                </label>
+                <select id="selCase" class="form-select" autocomplete="off"></select>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <label for="selPsu" class="form-label fw-bold">
+                    <span class="badge bg-primary me-2">7</span>Блок живлення (PSU)
+                </label>
+                <select id="selPsu" class="form-select" autocomplete="off"></select>
+                <div id="hintPsu" class="form-text"></div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <label for="selMon" class="form-label fw-bold">
+                    <span class="badge bg-secondary me-2">8</span>Монітор
+                    <span class="text-muted fw-normal">(необов'язково)</span>
+                </label>
+                <select id="selMon" class="form-select" autocomplete="off"></select>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <div class="fw-bold mb-2">
+                    <span class="badge bg-secondary me-2">9</span>Периферія
+                    <span class="text-muted fw-normal">(можна обрати кілька)</span>
+                </div>
+                <div id="perList" class="d-flex flex-column gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ПРАВА КОЛОНКА: ВАША ЗБІРКА ================= -->
+    <div class="col-md-5">
+        <div class="position-sticky" style="top: 1rem;">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-pc-display me-2"></i>Ваша збірка</h5>
+                </div>
+                <div class="card-body">
+
+                    <!-- Червоні alert-и про несумісність (кожна помилка окремо) -->
+                    <div id="alertsBox"></div>
+
+                    <!-- Загальний статус: зелений / жовтий -->
+                    <div id="statusBox" class="d-none"></div>
+
+                    <!-- Лічильник потужності -->
+                    <div id="powerBox" class="alert alert-secondary small"></div>
+
+                    <!-- Обрані компоненти -->
+                    <ul id="buildList" class="list-group list-group-flush mb-3"></ul>
+
+                    <!-- Підсумок -->
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
+                        <span class="fw-bold">Загальна сума:</span>
+                        <span id="totalSum" class="fs-4 fw-bold text-success">0 грн</span>
+                    </div>
+
+                    <form method="post" asp-page-handler="AddBuild">
+                        <input type="hidden" name="selectedIds" id="selectedIds" />
+                        <button type="submit" id="addBuildBtn" class="btn btn-success btn-lg w-100" disabled>
+                            <i class="bi bi-cart-plus me-1"></i>Додати всю збірку в кошик
+                        </button>
+                    </form>
+
+                    <button type="button" id="resetBtn" class="btn btn-link text-secondary w-100 mt-2">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Скинути вибір
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            // ---- Дані з бази (MySQL → JSON) ----
+            const products = @Html.Raw(Model.ProductsJson);
+
+            const CAT = {
+                cpu: 'Процесори',
+                mobo: 'Материнські плати',
+                ram: "Оперативна пам'ять",
+                gpu: 'Відеокарти',
+                ssd: 'SSD накопичувачі',
+                psu: 'Блоки живлення',
+                pcase: 'Корпуси',
+                per: 'Периферія та монітори'
+            };
+
+            const RESERVE_W = 100;           // запас потужності, Вт
+            const BLOCK_ON_WEAK_PSU = true;  // true — слабкий БЖ блокує кнопку; false — лише попередження
+
+            // ---- Допоміжні функції ----
+            const byId = id => document.getElementById(id);
+            const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            const norm = v => (v || '').toString().trim().toLowerCase();
+            const inCategory = c => products.filter(p => p.category === c);
+
+            // Монітор — товар категорії «Периферія та монітори» зі словом «Монітор» у назві
+            const isMonitor = p => /монітор|monitor/i.test(p.name);
+            const monitors = inCategory(CAT.per).filter(isMonitor);
+            const peripherals = inCategory(CAT.per).filter(p => !isMonitor(p));
+
+            const sel = {
+                cpu: byId('selCpu'),
+                mobo: byId('selMobo'),
+                ram: byId('selRam'),
+                gpu: byId('selGpu'),
+                ssd: byId('selSsd'),
+                pcase: byId('selCase'),
+                psu: byId('selPsu'),
+                mon: byId('selMon')
+            };
+            const hint = {
+                cpu: byId('hintCpu'),
+                mobo: byId('hintMobo'),
+                ram: byId('hintRam'),
+                gpu: byId('hintGpu'),
+                psu: byId('hintPsu')
+            };
+
+            const perInputs = []; // { input, product } для кожного чекбокса периферії
+
+            const selected = select => products.find(p => String(p.id) === select.value) || null;
+
+            function specsText(p) {
+                if (!p) return '';
+                const a = [];
+                if (p.socket) a.push('Сокет: ' + p.socket);
+                if (p.ramType) a.push("Пам'ять: " + p.ramType);
+                if (p.powerW > 0) a.push('TDP: ' + p.powerW + ' W');
+                if (p.psuWattage > 0) a.push('Потужність: ' + p.psuWattage + ' W');
+                return a.join(' | ');
+            }
+
+            /** Наповнює <select> УСІМА варіантами (один раз). Нічого не ховаємо і не видаляємо. */
+            function fill(select, items, placeholder) {
+                select.innerHTML = '';
+                select.add(new Option(placeholder, ''));
+                items.forEach(p => select.add(new Option(p.name + ' — ' + fmt(p.price) + ' грн', p.id)));
+                select.value = '';
+            }
+
+            /** Крок 9: периферія через чекбокси (можна обрати кілька). */
+            function buildPeripherals() {
+                const box = byId('perList');
+                box.innerHTML = '';
+
+                if (peripherals.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'text-muted small';
+                    empty.textContent = 'У каталозі поки немає периферії.';
+                    box.appendChild(empty);
+                    return;
+                }
+
+                peripherals.forEach(p => {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'form-check';
+
+                    const input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.className = 'form-check-input';
+                    input.id = 'per_' + p.id;
+                    input.value = p.id;
+                    input.autocomplete = 'off';
+                    input.addEventListener('change', render);
+
+                    const label = document.createElement('label');
+                    label.className = 'form-check-label d-flex justify-content-between gap-3';
+                    label.htmlFor = input.id;
+
+                    const name = document.createElement('span');
+                    name.textContent = p.name;
+                    const price = document.createElement('span');
+                    price.className = 'text-nowrap fw-semibold';
+                    price.textContent = fmt(p.price) + ' грн';
+                    label.append(name, price);
+
+                    wrap.append(input, label);
+                    box.appendChild(wrap);
+                    perInputs.push({ input: input, product: p });
+                });
+            }
+
+            /** Блок із заголовком і необов'язковим списком рядків. */
+            function setBox(box, cssClass, title, lines) {
+                box.className = 'alert ' + cssClass;
+                box.innerHTML = '';
+                const head = document.createElement('div');
+                head.className = 'fw-semibold';
+                head.textContent = title;
+                box.appendChild(head);
+
+                if (lines && lines.length) {
+                    const ul = document.createElement('ul');
+                    ul.className = 'mb-0 mt-1 small ps-3';
+                    lines.forEach(text => {
+                        const li = document.createElement('li');
+                        li.textContent = text;
+                        ul.appendChild(li);
+                    });
+                    box.appendChild(ul);
+                }
+            }
+
+            /** Окремий alert всередині контейнера. */
+            function addAlert(container, cssClass, title, detail) {
+                const div = document.createElement('div');
+                div.className = 'alert ' + cssClass + ' py-2 mb-2';
+                div.setAttribute('role', 'alert');
+
+                const head = document.createElement('div');
+                head.className = 'fw-semibold';
+                head.textContent = title;
+                div.appendChild(head);
+
+                if (detail) {
+                    const small = document.createElement('div');
+                    small.className = 'small';
+                    small.textContent = detail;
+                    div.appendChild(small);
+                }
+                container.appendChild(div);
+            }
+
+            // ---- Розрахунок і відображення збірки (викликається на кожну подію change) ----
+            function render() {
+                const part = {};
+                Object.keys(sel).forEach(key => { part[key] = selected(sel[key]); });
+                const periph = perInputs.filter(x => x.input.checked).map(x => x.product);
+
+                // Підказки під списками
+                Object.keys(hint).forEach(key => { hint[key].textContent = specsText(part[key]); });
+
+                const chosen = Object.values(part).filter(Boolean).concat(periph);
+                const total = chosen.reduce((sum, p) => sum + p.price, 0); // включно з усіма чекбоксами периферії
+
+                // Споживання: CPU, плата, ОЗП, відеокарта, SSD + запас
+                const load = [part.cpu, part.mobo, part.ram, part.gpu, part.ssd]
+                    .filter(Boolean)
+                    .reduce((sum, p) => sum + (p.powerW || 0), 0);
+                const recommended = load + RESERVE_W;
+
+                // --- М'яка валідація: окремі червоні alert-и ---
+                const alertsBox = byId('alertsBox');
+                alertsBox.innerHTML = '';
+                let hasError = false;
+
+                if (part.cpu && part.mobo && norm(part.cpu.socket) !== norm(part.mobo.socket)) {
+                    hasError = true;
+                    addAlert(alertsBox, 'alert-danger',
+                        '⛔ Несумісність сокетів процесора та материнської плати',
+                        'Процесор: ' + (part.cpu.socket || '—') + ', материнська плата: ' + (part.mobo.socket || '—') + '.');
+                }
+
+                if (part.mobo && part.ram && norm(part.mobo.ramType) !== norm(part.ram.ramType)) {
+                    hasError = true;
+                    addAlert(alertsBox, 'alert-danger',
+                        "⛔ Ця плата не підтримує обраний тип оперативної пам'яті",
+                        'Плата: ' + (part.mobo.ramType || '—') + ", обрана пам'ять: " + (part.ram.ramType || '—') + '.');
+                }
+
+                // --- Обов'язкові деталі ---
+                const required = [
+                    ['cpu', 'Процесор'], ['mobo', 'Материнська плата'], ['ram', "Оперативна пам'ять"],
+                    ['ssd', 'SSD накопичувач'], ['pcase', 'Корпус'], ['psu', 'Блок живлення']
+                ];
+                const missing = required.filter(r => !part[r[0]]).map(r => r[1]);
+
+                const psuTooWeak = !!part.psu && part.psu.psuWattage < recommended;
+
+                // --- Загальний статус ---
+                const status = byId('statusBox');
+                if (missing.length > 0) {
+                    setBox(status, 'alert-warning', "⚠️ Не обрано обов'язкові деталі", [missing.join(', ')]);
+                } else if (!hasError && !psuTooWeak) {
+                    setBox(status, 'alert-success', '✅ Усі компоненти сумісні', []);
+                } else {
+                    status.className = 'd-none';
+                    status.innerHTML = '';
+                }
+
+                // --- Лічильник потужності ---
+                const powerBox = byId('powerBox');
+                if (chosen.length === 0) {
+                    powerBox.className = 'alert alert-secondary small';
+                    powerBox.textContent = 'Оберіть компоненти, щоб розрахувати споживання системи.';
+                } else {
+                    let text = 'Споживання системи: ~' + load + ' W. Рекомендований БЖ: від ' + recommended + ' W. ';
+                    if (!part.psu) {
+                        text += 'Обраний БЖ: не обрано.';
+                        powerBox.className = 'alert alert-secondary small';
+                    } else if (psuTooWeak) {
+                        text += 'Обраний БЖ: ' + part.psu.psuWattage + ' W (Недостатньо!)';
+                        powerBox.className = 'alert alert-danger small';
+                    } else {
+                        text += 'Обраний БЖ: ' + part.psu.psuWattage + ' W (Достатньо)';
+                        powerBox.className = 'alert alert-success small';
+                    }
+                    powerBox.textContent = text;
+                }
+
+                // --- Список обраних деталей ---
+                const list = byId('buildList');
+                list.innerHTML = '';
+                if (chosen.length === 0) {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item px-0 text-muted small';
+                    li.textContent = 'Поки що нічого не обрано.';
+                    list.appendChild(li);
+                }
+                chosen.forEach(p => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item px-0 d-flex justify-content-between align-items-start gap-2';
+
+                    const left = document.createElement('div');
+                    const cat = document.createElement('div');
+                    cat.className = 'small text-secondary';
+                    cat.textContent = p.category;
+                    const name = document.createElement('div');
+                    name.textContent = p.name;
+                    left.append(cat, name);
+
+                    const price = document.createElement('span');
+                    price.className = 'text-nowrap fw-semibold';
+                    price.textContent = fmt(p.price) + ' грн';
+
+                    li.append(left, price);
+                    list.appendChild(li);
+                });
+
+                // --- Сума та кнопка ---
+                byId('totalSum').textContent = fmt(total) + ' грн';
+                byId('selectedIds').value = chosen.map(p => p.id).join(',');
+                byId('addBuildBtn').disabled =
+                    missing.length > 0 || hasError || (BLOCK_ON_WEAK_PSU && psuTooWeak);
+            }
+
+            // ---- Ініціалізація: усі списки наповнюються повністю ----
+            fill(sel.cpu, inCategory(CAT.cpu), 'Оберіть процесор…');
+            fill(sel.mobo, inCategory(CAT.mobo), 'Оберіть материнську плату…');
+            fill(sel.ram, inCategory(CAT.ram), "Оберіть оперативну пам'ять…");
+            fill(sel.gpu, inCategory(CAT.gpu), 'Не потрібна / Вбудована графіка (0 грн, 0 W)');
+            fill(sel.ssd, inCategory(CAT.ssd), 'Оберіть SSD накопичувач…');
+            fill(sel.pcase, inCategory(CAT.pcase), 'Оберіть корпус…');
+            fill(sel.psu, inCategory(CAT.psu), 'Оберіть блок живлення…');
+            fill(sel.mon, monitors, 'Не потрібно');
+            buildPeripherals();
+
+            // Перевірка на подію change
+            Object.values(sel).forEach(select => select.addEventListener('change', render));
+
+            byId('resetBtn').addEventListener('click', function () {
+                Object.values(sel).forEach(select => { select.value = ''; });
+                perInputs.forEach(x => { x.input.checked = false; });
+                render();
+            });
+
+            render();
+        })();
+    </script>
+}

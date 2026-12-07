@@ -1,0 +1,40 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Вхід в адмін-панель";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Вхід в адмін-панель</h5>
+            </div>
+            <div class="card-body">
+
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger py-2">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.ErrorMessage
+                    </div>
+                }
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="Username" class="form-label">Логін</label>
+                        <input type="text" id="Username" name="Username" value="@Model.Username"
+                               class="form-control" autocomplete="username" maxlength="50" required autofocus />
+                    </div>
+                    <div class="mb-3">
+                        <label for="Password" class="form-label">Пароль</label>
+                        <input type="password" id="Password" name="Password"
+                               class="form-control" autocomplete="current-password" maxlength="50" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Увійти
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
